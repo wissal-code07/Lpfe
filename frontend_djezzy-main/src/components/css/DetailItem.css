@@ -1,0 +1,23 @@
+.detail-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #333;
+}
+
+.detail-item i {
+  margin-right: 8px;
+  color: #d42a2a;
+  min-width: 20px;
+  text-align: center;
+}
+
+.detail-item .label {
+  font-weight: bold;
+  margin-right: 6px;
+}
+
+.detail-item .value {
+  color: #555;
+}
