@@ -1,0 +1,11 @@
+Django>=5.1,<5.3
+djangorestframework>=3.15
+djangorestframework-simplejwt>=5.3
+django-cors-headers>=4.4
+django-cleanup>=8.1
+Pillow>=10.0
+xgboost>=2.0
+scikit-learn>=1.4
+numpy>=1.26
+# PostgreSQL (optionnel, si DB_ENGINE=postgresql)
+# psycopg[binary]>=3.1
