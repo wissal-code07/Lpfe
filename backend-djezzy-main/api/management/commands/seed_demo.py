@@ -104,11 +104,13 @@ class Command(BaseCommand):
                     username=email, email=email, password=MOT_DE_PASSE, first_name=prenom,
                     last_name=nom, role=User.ROLE_ADMIN, is_staff=True, is_admin=True,
                 )
-            admins[code], _ = Admin.objects.get_or_create(
-                user=user,
-                defaults=dict(email_admin=email, nom_admin=nom, prenom=prenom, adresse="Alger",
-                              telephone="0770" + str(rng.randint(100000, 999999)), region=regions[code]),
-            )
+            admin = Admin.objects.filter(user=user).first() or Admin(user=user)
+            if admin.region_id is None:  # profil créé automatiquement : on le complète
+                admin.email_admin, admin.nom_admin, admin.prenom = email, nom, prenom
+                admin.adresse, admin.region = "Alger", regions[code]
+                admin.telephone = "0770" + str(rng.randint(100000, 999999))
+                admin.save()
+            admins[code] = admin
 
         # Offres
         offres = []

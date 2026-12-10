@@ -9,6 +9,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from api.permissions import IsAdmin, IsCandidat, est_candidat, est_recruteur
 
 from .models import Candidat, User
+from .services import assurer_profil_admin
 from .serializers import (
     AdminSerializer,
     CandidatRegisterSerializer,
@@ -68,11 +69,13 @@ class LoginView(APIView):
             return Response(
                 {"detail": "Identifiants invalides."}, status=status.HTTP_401_UNAUTHORIZED
             )
-        if self.espace == "admin" and not est_recruteur(user):
-            return Response(
-                {"detail": "Ce compte n'a pas accès à l'espace recruteur."},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+        if self.espace == "admin":
+            if not est_recruteur(user) or hasattr(user, "candidat"):
+                return Response(
+                    {"detail": "Ce compte n'a pas accès à l'espace recruteur."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            assurer_profil_admin(user)
         if self.espace == "candidat" and not est_candidat(user):
             return Response(
                 {"detail": "Utilisez l'espace recruteur pour vous connecter avec ce compte."},
@@ -122,19 +125,16 @@ class AdminProfileView(APIView):
     permission_classes = [IsAdmin]
 
     def get(self, request):
-        admin = getattr(request.user, "admin", None)
-        if admin is None:
-            return Response({"detail": "Aucun profil recruteur associé à ce compte."}, status=404)
-        return Response(AdminSerializer(admin).data)
+        return Response(AdminSerializer(assurer_profil_admin(request.user)).data)
 
     def patch(self, request):
-        admin = getattr(request.user, "admin", None)
-        if admin is None:
-            return Response({"detail": "Aucun profil recruteur associé à ce compte."}, status=404)
+        admin = assurer_profil_admin(request.user)
         serializer = AdminSerializer(admin, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)
+        admin = serializer.save()
+        request.user.first_name, request.user.last_name = admin.prenom, admin.nom_admin
+        request.user.save(update_fields=["first_name", "last_name"])
+        return Response(AdminSerializer(admin).data)
 
 
 class CandidatProfileView(APIView):

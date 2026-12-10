@@ -6,6 +6,8 @@ prédiction, ce qui garantit que le modèle voit toujours des données cohérent
 Choix volontaires : l'âge, le sexe et toute autre donnée personnelle sensible
 ne sont PAS utilisés, pour éviter un scoring discriminatoire.
 """
+from __future__ import annotations
+
 import math
 import re
 import unicodedata

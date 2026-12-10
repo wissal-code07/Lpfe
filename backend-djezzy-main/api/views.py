@@ -156,11 +156,9 @@ class OffreViewSet(viewsets.ModelViewSet):
         return qs
 
     def perform_create(self, serializer):
-        admin = getattr(self.request.user, "admin", None)
-        if admin is None:
-            raise ValidationError(
-                "Votre compte n'a pas de profil recruteur : créez-le dans l'administration Django."
-            )
+        from users.services import assurer_profil_admin
+
+        admin = assurer_profil_admin(self.request.user)
         region = serializer.validated_data.get("region") or admin.region
         serializer.save(admin=admin, region=region)
 
