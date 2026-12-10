@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+.env
+backend-djezzy-main/media/
+backend-djezzy-main/staticfiles/
+
+# Node
+node_modules/
+frontend_djezzy-main/build/
+.DS_Store

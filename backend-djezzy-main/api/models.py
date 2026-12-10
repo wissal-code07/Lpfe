@@ -1,6 +1,4 @@
 from django.db import models
-# Removed import to avoid circular import
-# from users.models import User, Candidat, Admin
 class Member(models.Model):
     name = models.CharField(max_length=50, unique=True)
     email = models.EmailField()
@@ -79,7 +77,7 @@ class CandidatLangue(models.Model):
         ('C2', 'C2 - Maîtrise'),
     ]
 
-    candidat = models.ForeignKey('users.Candidat', on_delete=models.CASCADE)
+    candidat = models.ForeignKey('users.Candidat', on_delete=models.CASCADE, related_name='langues')
     langue = models.ForeignKey(Langue, on_delete=models.CASCADE)
     niveau = models.CharField(max_length=2, choices=LEVEL_CHOICES)
 
@@ -89,14 +87,30 @@ class CandidatLangue(models.Model):
 
 # Modèle Offre d'emploi
 class Offre(models.Model):
+    CONTRAT_CHOICES = [
+        ('cdi', 'CDI'),
+        ('cdd', 'CDD'),
+        ('stage', 'Stage'),
+        ('alternance', 'Alternance'),
+    ]
+
     id_offre = models.AutoField(primary_key=True)
     titre = models.CharField(max_length=100)
     description = models.TextField()
-    competences = models.ManyToManyField('Competence')  
+    competences = models.ManyToManyField('Competence', blank=True)
+    type_contrat = models.CharField(max_length=20, choices=CONTRAT_CHOICES, default='cdi')
+    experience_min = models.PositiveIntegerField(default=0, help_text="Années d'expérience requises")
+    est_active = models.BooleanField(default=True)
     date_creation = models.DateField(auto_now_add=True)
     admin = models.ForeignKey('users.Admin', on_delete=models.CASCADE, related_name='offres')
     region = models.ForeignKey('Region', on_delete=models.SET_NULL, null=True, blank=True)
     departement = models.ForeignKey('Departement', on_delete=models.SET_NULL, null=True, blank=True, related_name='offres')
+
+    class Meta:
+        ordering = ['-date_creation', '-id_offre']
+
+    def __str__(self):
+        return self.titre
 
 
 
@@ -113,12 +127,30 @@ class Candidature(models.Model):
     statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='en_attente')
     date_entretien = models.DateTimeField(null=True, blank=True)  # Date d'entretien pour les candidats acceptés
 
+    class Meta:
+        ordering = ['-date_postulation', '-id']
+        constraints = [
+            models.UniqueConstraint(fields=['candidat', 'offre'], name='candidature_unique_par_offre'),
+        ]
+
+    def __str__(self):
+        return f"{self.candidat} → {self.offre}"
+
 # Modèle Formation
 class Formation(models.Model):
+    NIVEAU_CHOICES = [
+        ('formation', 'Formation professionnelle'),
+        ('bac', 'Baccalauréat'),
+        ('licence', 'Licence / Bac+3'),
+        ('master', 'Master / Ingénieur / Bac+5'),
+        ('doctorat', 'Doctorat'),
+    ]
+
     titre = models.CharField(max_length=200)
     etablissement = models.CharField(max_length=200)
+    niveau = models.CharField(max_length=20, choices=NIVEAU_CHOICES, default='licence')
     date_debut = models.DateField()
-    date_fin = models.DateField()
+    date_fin = models.DateField(null=True, blank=True)  # vide = en cours
     candidat = models.ForeignKey('users.Candidat', on_delete=models.CASCADE, related_name="formations")
 
 
@@ -127,7 +159,7 @@ class Experience(models.Model):
     entreprise = models.CharField(max_length=200)
     poste = models.CharField(max_length=100)
     date_debut = models.DateField()
-    date_fin = models.DateField()
+    date_fin = models.DateField(null=True, blank=True)  # vide = poste actuel
     candidat = models.ForeignKey('users.Candidat', on_delete=models.CASCADE, related_name="experiences")
 
 
@@ -155,7 +187,11 @@ class Entretien(models.Model):
     heure_entretien = models.TimeField()
     type_entretien = models.CharField(max_length=20, choices=TYPE_ENTRETIEN_CHOICES)
     etat = models.CharField(max_length=20, choices=ETAT_CHOICES, default='programme')
-    candidature = models.ForeignKey('Candidature', on_delete=models.CASCADE)
+    candidature = models.ForeignKey('Candidature', on_delete=models.CASCADE, related_name='entretiens')
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['date_entretien', 'heure_entretien']
 
 
     def __str__(self):

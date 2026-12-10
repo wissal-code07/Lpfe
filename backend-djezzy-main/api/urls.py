@@ -1,70 +1,23 @@
-from django.urls import path
-from .views import *
-
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from .views import CandidatureViewSet
+
+from . import views
 
 router = DefaultRouter()
-router.register(r'candidatures', CandidatureViewSet)
-
+router.register("regions", views.RegionViewSet, basename="region")
+router.register("competences", views.CompetenceViewSet, basename="competence")
+router.register("domaines", views.DomaineViewSet, basename="domaine")
+router.register("specialites", views.SpecialiteViewSet, basename="specialite")
+router.register("langues", views.LangueViewSet, basename="langue")
+router.register("departements", views.DepartementViewSet, basename="departement")
+router.register("offres", views.OffreViewSet, basename="offre")
+router.register("candidatures", views.CandidatureViewSet, basename="candidature")
+router.register("entretiens", views.EntretienViewSet, basename="entretien")
+router.register("formations", views.FormationViewSet, basename="formation")
+router.register("experiences", views.ExperienceViewSet, basename="experience")
+router.register("candidatlangues", views.CandidatLangueViewSet, basename="candidatlangue")
 
 urlpatterns = [
-    
-   
-    # Member
-    path('members/', MemberView.as_view(), name='member-list'),
-    path('members/<int:pk>/', MemberEditView.as_view(), name='member-detail'),
-
-    # Event
-    path('events/', EventView.as_view(), name='event-list'),
-    path('events/<int:pk>/', EventEditView.as_view(), name='event-detail'),
-
-    # Region
-    path('regions/', RegionView.as_view(), name='region-list'),
-    path('regions/<int:pk>/', RegionEditView.as_view(), name='region-detail'),
-
-    # Competence
-    path('competences/', CompetenceView.as_view(), name='competence-list'),
-    path('competences/<int:pk>/', CompetenceEditView.as_view(), name='competence-detail'),
-
-    # Domaine
-    path('domaines/', DomaineView.as_view(), name='domaine-list'),
-    path('domaines/<int:pk>/', DomaineEditView.as_view(), name='domaine-detail'),
-
-    # Specialite
-    path('specialites/', SpecialiteView.as_view(), name='specialite-list'),
-    path('specialites/<int:pk>/', SpecialiteEditView.as_view(), name='specialite-detail'),
-
-    # Langue
-    path('langues/', LangueView.as_view(), name='langue-list'),
-    path('langues/<int:pk>/', LangueEditView.as_view(), name='langue-detail'),
-
-    # CandidatLangue
-    path('candidatlangues/', CandidatLangueView.as_view(), name='candidatlangue-list'),
-    path('candidatlangues/<int:pk>/', CandidatLangueEditView.as_view(), name='candidatlangue-detail'),
-
-    # Offre
-    path('offres/', OffreView.as_view(), name='offre-list'),
-    path('offres/<int:pk>/', OffreEditView.as_view(), name='offre-detail'),
-
-    # Candidature
-    path('candidatures/', CandidatureView.as_view(), name='candidature-list'),
-    path('candidatures/<int:pk>/', CandidatureEditView.as_view(), name='candidature-detail'),
-    
-
-    # Formation
-    path('formations/', FormationView.as_view(), name='formation-list'),
-    path('formations/<int:pk>/', FormationEditView.as_view(), name='formation-detail'),
-
-    # Experience
-    path('experiences/', ExperienceView.as_view(), name='experience-list'),
-    path('experiences/<int:pk>/', ExperienceEditView.as_view(), name='experience-detail'),
-
-    # Departement
-    path('departements/', DepartementView.as_view(), name='departement-list'),
-    path('departements/<int:pk>/', DepartementEditView.as_view(), name='departement-detail'),
-
-    # Entretien
-    path('entretiens/', EntretienView.as_view(), name='entretien-list'),
-    path('entretiens/<int:pk>/', EntretienEditView.as_view(), name='entretien-detail'),
+    path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
+    path("", include(router.urls)),
 ]
