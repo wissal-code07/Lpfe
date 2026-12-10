@@ -5,8 +5,11 @@ def est_recruteur(user):
     """Un recruteur est un administrateur Djezzy (staff, rôle admin ou profil Admin)."""
     if not (user and user.is_authenticated):
         return False
+    if hasattr(user, "candidat"):
+        return False
     return bool(
         user.is_staff
+        or user.is_superuser
         or getattr(user, "role", None) == "admin"
         or hasattr(user, "admin")
     )

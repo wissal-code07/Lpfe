@@ -44,7 +44,7 @@ export default function ProfilAdmin() {
           <Avatar prenom={a.prenom} nom={a.nom_admin} size="lg" />
           <div>
             <h2 style={{ fontSize: 20 }}>{a.prenom} {a.nom_admin}</h2>
-            <p className="muted">Recruteur · Région {a.region_nom || 'toutes'}</p>
+            <p className="muted">Recruteur · {a.region_nom ? `Région ${a.region_nom}` : 'Toutes les régions'}</p>
           </div>
           <div className="metric" style={{ width: '100%' }}><div className="k">Annonces publiées</div><div className="v">{a.nb_offres}</div></div>
         </div>

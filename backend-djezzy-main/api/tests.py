@@ -23,8 +23,9 @@ class BaseTest(TestCase):
 
         u = User.objects.create_user(username="rec", email="rec@djezzy.dz", password=MDP,
                                      role=User.ROLE_ADMIN, is_staff=True)
-        cls.admin = Admin.objects.create(user=u, email_admin="rec@djezzy.dz", nom_admin="B", prenom="N",
-                                         region=cls.nord)
+        cls.admin = u.admin  # créé automatiquement pour tout compte recruteur
+        cls.admin.region = cls.nord
+        cls.admin.save()
         cls.offre = Offre.objects.create(titre="Développeur Python", description="…", admin=cls.admin,
                                          region=cls.nord, departement=cls.dep, experience_min=2)
         cls.offre.competences.set([cls.python, cls.django, cls.sql])
@@ -175,3 +176,36 @@ class ScoringTests(BaseTest):
         self.connecter("bon")
         reco = self.client.get("/api/scoring/recommandations/").data
         self.assertEqual(reco[0]["offre_id"], self.offre.pk)
+
+
+class AdminTests(BaseTest):
+    def test_superuser_sans_profil_peut_tout_faire(self):
+        User.objects.create_superuser(username="admin", email="admin@gmail.com", password=MDP)
+        u = User.objects.get(username="admin")
+        self.assertTrue(hasattr(u, "admin"))
+        self.assertEqual(u.role, "admin")
+        self.assertIsNone(u.admin.region)  # aucune région = toutes les régions
+
+        # connexion par nom d'utilisateur ou e-mail
+        self.connecter("admin", "admin")
+        self.connecter("admin@gmail.com", "admin")
+        self.assertEqual(self.client.get("/api/users/profile/admin/").status_code, 200)
+        r = self.client.post("/api/offres/", {"titre": "Ingénieur 5G", "description": "…",
+                                              "region": self.est.pk}, format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+        # sans région, il voit les offres de toutes les régions
+        self.assertEqual(len(self.client.get("/api/offres/").data), 3)
+        self.assertEqual(self.client.get("/api/dashboard/").status_code, 200)
+        self.assertEqual(self.client.get("/api/scoring/modele/").status_code, 200)
+
+    def test_profil_admin_modifiable(self):
+        self.connecter("rec", "admin")
+        r = self.client.patch("/api/users/profile/admin/", {"prenom": "Nadia", "nom_admin": "Belkacem"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.client.get("/api/users/me/").data["prenom"], "Nadia")
+
+    def test_candidat_refuse_dans_espace_recruteur(self):
+        self.inscrire()
+        r = self.client.post("/api/users/admin/login/", {"username": "wissal", "password": MDP}, format="json")
+        self.assertEqual(r.status_code, 403)
+        self.assertFalse(hasattr(User.objects.get(username="wissal"), "admin"))

@@ -8,41 +8,45 @@ et **scoring des candidatures par un modèle XGBoost** expliqué facteur par fac
 
 ## Démarrage rapide
 
-### Backend
+Prérequis : **Python 3.10+** et **Node.js 18+**.
+
+**Windows** : double-cliquez sur `demarrer.bat`.
+**macOS / Linux** : `./demarrer.sh`
+
+Le script installe les dépendances (la première fois seulement), prépare la base de données
+(`python manage.py init_projet`), puis lance le backend sur http://127.0.0.1:8000 et le frontend
+sur http://localhost:3000.
+
+### Comptes
+
+- **Recruteurs** : tout compte administrateur (`admin`, `admin2@gmail.com`, `admin3@gmail.com`, ou un
+  compte créé avec `python manage.py createsuperuser`) reçoit automatiquement un profil recruteur.
+  Sans région, il voit et gère toutes les régions. Connexion avec le nom d'utilisateur ou l'e-mail,
+  sur la page « Espace recruteur ».
+- **Candidats** : inscription depuis le site.
+
+Pour ajouter des données de démonstration (16 offres, 45 candidats, 124 candidatures ; mot de passe
+`Djezzy@2025`) : `python manage.py init_projet --demo`. Comptes : `recruteur.nord@djezzy.dz` et
+`candidat1` … `candidat45`.
+
+### Lancement manuel
 
 ```bash
 cd backend-djezzy-main
 python -m venv venv && source venv/bin/activate   # Windows : venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env            # optionnel : SQLite est utilisé par défaut
-python manage.py migrate
-python manage.py seed_demo      # optionnel : données de démonstration
-python manage.py train_scoring_model
+python manage.py init_projet
 python manage.py runserver
-```
 
-Comptes créés par `seed_demo` (mot de passe `Djezzy@2025`) :
-
-| Espace | Identifiant |
-|---|---|
-| Recruteur | `recruteur.nord@djezzy.dz`, `recruteur.est@djezzy.dz`, `recruteur.ouest@djezzy.dz` |
-| Candidat | `candidat1` … `candidat45` |
-
-Pour créer un recruteur à la main : `python manage.py createsuperuser`, puis dans `/admin/`,
-ajoutez-lui un profil **Admin** avec sa région.
-
-PostgreSQL : définissez `DB_ENGINE=postgresql` et les variables `DB_*` dans `.env`
-(et installez `psycopg[binary]`).
-
-### Frontend
-
-```bash
+# dans un second terminal
 cd frontend_djezzy-main
 npm install
-npm start                       # http://localhost:3000
+npm start
 ```
 
-L'URL de l'API se règle avec `REACT_APP_API_URL` (défaut : `http://127.0.0.1:8000/api`).
+PostgreSQL : copiez `.env.example` en `.env`, mettez `DB_ENGINE=postgresql` et vos identifiants
+`DB_*`, puis installez `psycopg[binary]`. L'URL de l'API côté frontend se règle avec
+`REACT_APP_API_URL` (défaut : `http://127.0.0.1:8000/api`).
 
 ## Le modèle XGBoost
 
